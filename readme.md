@@ -1,4 +1,27 @@
-# KVS
+<!-- markframe:start -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/hero.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/hero-light.svg"/><img src="./brand/readme/hero.svg" width="100%" alt="kvs -- High-density tables, 1/6th the RAM of map."/></picture>
+</p>
+
+<p align="center">
+  <a href="#options"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-options.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-options-light.svg"/><img src="./brand/readme/nav-options.svg" alt="Options"/></picture></a>&nbsp;
+  <a href="#examples"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-examples.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-examples-light.svg"/><img src="./brand/readme/nav-examples.svg" alt="Examples"/></picture></a>&nbsp;
+  <a href="#mrsw"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-mrsw.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-mrsw-light.svg"/><img src="./brand/readme/nav-mrsw.svg" alt="MRSW"/></picture></a>&nbsp;
+  <a href="#export"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-export.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-export-light.svg"/><img src="./brand/readme/nav-export.svg" alt="Export"/></picture></a>&nbsp;
+  <a href="#merge-kvs-objects"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/nav-merge.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/nav-merge-light.svg"/><img src="./brand/readme/nav-merge.svg" alt="Merge"/></picture></a>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/stats.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/stats-light.svg"/><img src="./brand/readme/stats.svg" width="100%" alt="10M RECORD TRIALS (APPLE M2 PRO, 16GB RAM) · TESTKEON -- MEMORY FOOTPRINT: ~1/6th, LOOKUP (97.5%): 7.32M/s, INSERT (97.5%): 1.69M/s, TUNED DENSITY: 99.97%"/></picture>
+</p>
+
+<p align="center">
+  <a href="#options"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/card-keon-hash-set.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/card-keon-hash-set-light.svg"/><img src="./brand/readme/card-keon-hash-set.svg" width="48.8%" alt="KEON Hash Set"/></picture></a>&nbsp;
+  <a href="#export"><picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/card-keva-hash-database.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/card-keva-hash-database-light.svg"/><img src="./brand/readme/card-keva-hash-database.svg" width="48.8%" alt="KEVA Hash Database"/></picture></a>
+</p>
+
+---
+<!-- markframe:end -->
 
 * KEON - key only membership testing hash table.
 
@@ -30,9 +53,12 @@ shuffler   : 500 x 50
 memory     : 7.27 MiB
 
 ```
----
-
-# Options
+<!-- markframe:block:sec-options:start -->
+<a id="options"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-options.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-options-light.svg"/><img src="./brand/readme/section-sec-options.svg" width="100%" alt="01 -- Options"/></picture>
+</p>
+<!-- markframe:block:sec-options:end -->
 
 Modifying the ```shuffler``` (default 500) adjusts the internal item shuffle internally while outside the internal cyclic track detection shuffler, so a higher value helps gain higher density at longer insert times when nearing capacity. Modifying the ```tracker``` (default 50) monitors movements for cyclic recurrences for specified shuffles as an individual shuffler track with the current bucket width (default 3) for recurrent item movement back to to a prior index location, and when cyclic movement is detected the shuffler aborts to a new trial track with a new randomly selected items. This cyclic tracker has proven to be worth about ~2x performance gain and setting around 17 x (the bucket size) seems to be ideal.
 
@@ -45,12 +71,27 @@ Shuffler and Tracker configure the .Insert() methods movement shuffler that make
 
 The ```density math compaction factor``` is effectively adding a percentage of empty padding spaces while only using integer numerics to calculate it. This impacts insert performance and the default density ```25``` sets the compaction padding factor of +2.5%.
 
-	5  = 0.5%   99.95% 10,000 adds 50 buckets
-	10 = 1.0%   99.00% 10,000 adds 100 buckets
-	15 = 1.5%   98.50% 10,000 adds 150 buckets
-	20 = 2.0%   98.00% 10,000 adsd 200 buckets
-	25 = 2.5%   97.50% 10,000 adds 250 buckets
-	1000 = 0.0% 100%   10,000 adds 0 buckets; perfect hash attempt
+<!-- markframe:block:kvs-density-table:start -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/table-kvs-density-table.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/table-kvs-density-table-light.svg"/><img src="./brand/readme/table-kvs-density-table.svg" width="100%" alt="TABLE 1 — INTEGER DENSITY COMPACTION FACTORS (10,000-KEY EXAMPLE)"/></picture>
+</p>
+
+<details>
+<summary>Copy as Markdown</summary>
+
+| Density | Padding | Fill Target | Added Buckets (10k) |
+| :--- | ---: | ---: | ---: |
+| `5` | `0.5%` | `99.95%` | +50 buckets |
+| `10` | `1.0%` | `99.00%` | +100 buckets |
+| `15` | `1.5%` | `98.50%` | +150 buckets |
+| `20` | `2.0%` | `98.00%` | +200 buckets |
+| `25 (default)` | `2.5%` | `97.50%` | +250 buckets |
+| `1000` | `0.0%` | `100.00%` | 0 buckets (MPH attempt) |
+
+<sub>TABLE 1 — INTEGER DENSITY COMPACTION FACTORS (10,000-KEY EXAMPLE)</sub>
+
+</details>
+<!-- markframe:block:kvs-density-table:end -->
 
 The compaction ```density``` is currently coded to 97.5% (25) with the current defaults as this provides a reasonable trade off between memory, insert performance, and table utilization. The key shuffler and cyclic movement tracker will shuffle a randomly selected item within a scope of smaller cyclic tracks with monitored movements, and this has proven to be adequate up to 99.75% (80) table density on tables of 100MM items. Small tables such those with 1e6 items can be arranged into a minimal-perfect-hash table when table density is configured at (100) which essentially doubles in insertion time an increases the risk of MPH related failures which can be further mitigated with additional tuning of shuffler and tracker. On failuare, give the random nature of the internal movement, it be may possible to simply rebuild to find an alternate solution.  
 
@@ -70,12 +111,38 @@ This specifies the number of buckets per index arraged logically like in a row/b
 
 The size requirement and performance tuning needs to consider the volume of data, table density, and format. To determine optimal settings, tuning tests will need to be performed, ```TestBestFit``` provides a basic tuning formula approach for a best compression build.
 
-# Examples
+<!-- markframe:block:sec-examples:start -->
+<a id="examples"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-examples.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-examples-light.svg"/><img src="./brand/readme/section-sec-examples.svg" width="100%" alt="02 -- Examples"/></picture>
+</p>
+<!-- markframe:block:sec-examples:end -->
 
 With 10 million record trils, as shown below, the following code performance was observed on an Apple 2023 M2 Pro Mac Mini with 16GB ram.
 
 * insert 97.50% ~ 1.7MM/sec degrading to ~200k/sec at 99.97% table fill density.
 * lookup 97.50% ~ 7.32MM/sec degrading to 5.85MM/sec based on table column architecure.
+
+<!-- markframe:block:kvs-bench-table:start -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/table-kvs-bench-table.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/table-kvs-bench-table-light.svg"/><img src="./brand/readme/table-kvs-bench-table.svg" width="100%" alt="TABLE 2 — OBSERVED 10M-ENTRY TESTKEON PERFORMANCE ACROSS DENSITY &amp; WIDTH"/></picture>
+</p>
+
+<details>
+<summary>Copy as Markdown</summary>
+
+| Config (pad / w / shuf) | Fill Density | Insert | Lookup |
+| :--- | ---: | ---: | ---: |
+| `{25, 3, 500, 50}` | `97.50%` | `1.69M/s (5.9s)` | `7.32M/s (1.3s)` |
+| `{4, 3, 500, 50}` | `99.96%` | `442k/s (22s)` | `7.02M/s (1.4s)` |
+| `{3, 3, 5000, 51}` | `99.97%` | `205k/s (48s)` | `7.15M/s (1.3s)` |
+| `{3, 4, 500, 50}` | `99.97%` | `888k/s (11s)` | `6.46M/s (1.5s)` |
+| `{3, 5, 500, 50}` | `99.97%` | `1.14M/s (8.7s)` | `5.85M/s (1.7s)` |
+
+<sub>TABLE 2 — OBSERVED 10M-ENTRY TESTKEON PERFORMANCE ACROSS DENSITY & WIDTH</sub>
+
+</details>
+<!-- markframe:block:kvs-bench-table:end -->
 
 ## samples
 
@@ -157,7 +224,12 @@ The current design does not implement a rollback feature for ```result.NoSpace``
 
 Scaling factor for concurrent go routine readers has been observed to approximately 1.5x per CPU, so in theory a 4 core machine could support 6 concurrent go routines.
 
-# MRSW
+<!-- markframe:block:sec-mrsw:start -->
+<a id="mrsw"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-mrsw.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-mrsw-light.svg"/><img src="./brand/readme/section-sec-mrsw.svg" width="100%" alt="03 -- MRSW"/></picture>
+</p>
+<!-- markframe:block:sec-mrsw:end -->
 
 Adding a sync.RWMutex around the Insert, Lookup, and Remove methods for concurrent Read/Write access has been observered to impose an approximate 10% performace hit when placed in the overlay management layer as shown.
 
@@ -197,7 +269,12 @@ Adding a sync.RWMutex around the Insert, Lookup, and Remove methods for concurre
 
 ```
 
-# Export
+<!-- markframe:block:sec-export:start -->
+<a id="export"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-export.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-export-light.svg"/><img src="./brand/readme/section-sec-export.svg" width="100%" alt="04 -- Export"/></picture>
+</p>
+<!-- markframe:block:sec-export:end -->
 
 The internal content of the KVS object can be exported, however be aware that the export will consist of the raw internal data.
 
@@ -223,7 +300,12 @@ When using an export to rebuild or resize a data object the ```RawInsert``` meth
 
 To resize a KVS object simply export the data to a file or buffer and create a new KVS container object and use the ```RawInsert(bool)``` method as shown above. The internal structure and where items can be found is based on the KVS object format that was/is establised at the creation time of the KVS object.
 
-# Merge KVS Objects
+<!-- markframe:block:sec-merge:start -->
+<a id="merge-kvs-objects"></a>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./brand/readme/section-sec-merge.svg"/><source media="(prefers-color-scheme: light)" srcset="./brand/readme/section-sec-merge-light.svg"/><img src="./brand/readme/section-sec-merge.svg" width="100%" alt="05 -- Merge KVS Objects"/></picture>
+</p>
+<!-- markframe:block:sec-merge:end -->
 
 While any regular file can be used to add or remove items using the applicable ```Insert(bool)``` methods, it is possible to create smaller update files that can be configured to add, update, or remove itmes. The only requirement is that the KVS objects be of the same type and that there is space available in the primary KVS object to handle the new items. A composite checksum of new impacts will be generated, meaning new items added (not just updated) and items thaere were removed.
 
@@ -237,3 +319,11 @@ While any regular file can be used to add or remove items using the applicable `
 To apply a patch in real-time with inflight queries the integrator must have coded the design for a MSRW useage (as shown above) or otherwise take the KVS service should be taken offline to prevent data races and placed into a maintence mode, apply the patch updates, then retore the system to an online status. The second approach is more easly handled when the system is part of a cluster. 
 
 If the patch update failes, the origional source fails with an ejected random key; unrecoverable. It is trivial to reload the current state, export the current contents in a raw form, enlarge and/or KVS option for the appropriate size or format using options settngs, and then populate the new data object table using the raw export and then merge the patch data and save the update. Because the checksum is order independent of the key location within the table and the table format, it is trivial to create a new table and generate a a composite checkum for validation of all keys present.
+
+---
+
+<div align="center">
+
+<sub>Visual modules rendered with [markframe](https://github.com/grassclaw/markframe)</sub>
+
+</div>

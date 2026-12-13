@@ -1,0 +1,181 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grassclaw/markframe/main/spec.schema.json",
+  "extends": "../theme.json",
+  "attribution": false,
+  "divider": true,
+  "hero": {
+    "wordmark": "kvs",
+    "eyebrow": "ZXDEV  ·  CUCKOO HASH TABLES  ·  v1.3.8",
+    "headline": [
+      "High-density tables,",
+      "1/6th the RAM of map."
+    ],
+    "headline_second_accent": "cyan",
+    "subtitle": "KEON membership sets and KEVA key-value databases with cyclic shuffle tracking, up to 99.97% fill density, and order-free checksums.",
+    "chips": [
+      { "label": "Go 1.22+", "accent": "cyan" },
+      { "label": "v1.3.8", "accent": "blue" },
+      { "label": "KEON + KEVA", "accent": "teal" },
+      { "label": "MIT", "accent": "violet" }
+    ],
+    "schematic": {
+      "title": "CUCKOO ENGINE",
+      "left": { "title": "KEY", "sub": "xxhash64" },
+      "center": { "title": "SHUFFLER", "sub1": "width x 3..5", "sub2": "cyclic track" },
+      "right": { "title": "TABLE", "sub": "O(1) read" },
+      "status": "97.5%-99.97% fill · binary checksum",
+      "status_accent": "teal"
+    }
+  },
+  "nav": [
+    { "label": "Options", "url": "#options", "accent": "cyan" },
+    { "label": "Examples", "url": "#examples", "accent": "blue" },
+    { "label": "MRSW", "url": "#mrsw", "accent": "teal" },
+    { "label": "Export", "url": "#export", "accent": "violet" },
+    { "label": "Merge", "url": "#merge-kvs-objects", "accent": "amber" }
+  ],
+  "cards": [
+    {
+      "eyebrow": "MEMBERSHIP  ·  KEY ONLY",
+      "title": "KEON Hash Set",
+      "accent": "cyan",
+      "url": "#options",
+      "lines": "Similar to map[uint64]bool at ~1/6th the RAM, with constant lookup speed, tunable fill density, and binary validation.",
+      "footer": "KEON.GO  ·  7.32M LOOKUPS/SEC"
+    },
+    {
+      "eyebrow": "KEY:VALUE  ·  ENCODEABLE",
+      "title": "KEVA Hash Database",
+      "accent": "teal",
+      "url": "#export",
+      "lines": "Similar to map[uint64]uint64 with RawInsert rebuilds, order-free checksums, and delta Merge patches.",
+      "footer": "KEVA.GO  ·  MERGE.GO"
+    }
+  ],
+  "stats": {
+    "variant": "monograph",
+    "eyebrow": "10M RECORD TRIALS (APPLE M2 PRO, 16GB RAM)  ·  TESTKEON",
+    "items": [
+      {
+        "label": "MEMORY FOOTPRINT",
+        "value": "~1/6th",
+        "detail": "vs Go map[uint64]bool",
+        "accent": "cyan"
+      },
+      {
+        "label": "LOOKUP (97.5%)",
+        "value": "7.32M/s",
+        "detail": "1.3s for 10M keys",
+        "accent": "teal"
+      },
+      {
+        "label": "INSERT (97.5%)",
+        "value": "1.69M/s",
+        "detail": "Default 2.5% padding",
+        "accent": "blue"
+      },
+      {
+        "label": "TUNED DENSITY",
+        "value": "99.97%",
+        "detail": "Width 3..5 + shuffler",
+        "accent": "violet"
+      }
+    ]
+  },
+  "blocks": {
+    "sec-options": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "anchor": "options",
+      "index": "01",
+      "eyebrow": "SHUFFLER · TRACKER · DENSITY · WIDTH",
+      "title": "Options",
+      "meta": "DEFAULT: DENSITY 25 · WIDTH 3",
+      "accent": "cyan"
+    },
+    "kvs-density-table": {
+      "type": "table",
+      "variant": "booktabs",
+      "caption": "TABLE 1 — INTEGER DENSITY COMPACTION FACTORS (10,000-KEY EXAMPLE)",
+      "copy_fallback": true,
+      "columns": [
+        { "label": "Density", "style": "mono" },
+        { "label": "Padding", "align": "right", "style": "mono" },
+        { "label": "Fill Target", "align": "right", "style": "mono" },
+        { "label": "Added Buckets (10k)", "align": "right", "style": "sans" }
+      ],
+      "rows": [
+        ["5", "0.5%", "99.95%", "+50 buckets"],
+        ["10", "1.0%", "99.00%", "+100 buckets"],
+        ["15", "1.5%", "98.50%", "+150 buckets"],
+        ["20", "2.0%", "98.00%", "+200 buckets"],
+        ["25 (default)", "2.5%", "97.50%", "+250 buckets"],
+        ["1000", "0.0%", "100.00%", "0 buckets (MPH attempt)"]
+      ]
+    },
+    "sec-examples": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "anchor": "examples",
+      "index": "02",
+      "eyebrow": "10 MILLION RECORD BENCHMARKS",
+      "title": "Examples",
+      "meta": "APPLE M2 PRO · 16GB RAM",
+      "accent": "blue"
+    },
+    "kvs-bench-table": {
+      "type": "table",
+      "variant": "booktabs",
+      "caption": "TABLE 2 — OBSERVED 10M-ENTRY TESTKEON PERFORMANCE ACROSS DENSITY & WIDTH",
+      "copy_fallback": true,
+      "columns": [
+        { "label": "Config (pad / w / shuf)", "style": "mono" },
+        { "label": "Fill Density", "align": "right", "style": "mono" },
+        { "label": "Insert", "align": "right", "style": "mono" },
+        { "label": "Lookup", "align": "right", "style": "mono" }
+      ],
+      "rows": [
+        ["{25, 3, 500, 50}", "97.50%", "1.69M/s (5.9s)", "7.32M/s (1.3s)"],
+        ["{4, 3, 500, 50}", "99.96%", "442k/s (22s)", "7.02M/s (1.4s)"],
+        ["{3, 3, 5000, 51}", "99.97%", "205k/s (48s)", "7.15M/s (1.3s)"],
+        ["{3, 4, 500, 50}", "99.97%", "888k/s (11s)", "6.46M/s (1.5s)"],
+        ["{3, 5, 500, 50}", "99.97%", "1.14M/s (8.7s)", "5.85M/s (1.7s)"]
+      ]
+    },
+    "sec-mrsw": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "anchor": "mrsw",
+      "index": "03",
+      "eyebrow": "CONCURRENT READERS & WRITERS",
+      "title": "MRSW",
+      "meta": "SYNC.RWMUTEX (~10% OVERHEAD)",
+      "accent": "teal"
+    },
+    "sec-export": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "anchor": "export",
+      "index": "04",
+      "eyebrow": "RESIZE WITHOUT RE-HASHING",
+      "title": "Export",
+      "meta": "EXPORT() + RAWINSERT()",
+      "accent": "violet"
+    },
+    "sec-merge": {
+      "type": "section",
+      "variant": "monograph",
+      "level": 2,
+      "anchor": "merge-kvs-objects",
+      "index": "05",
+      "eyebrow": "INCREMENTAL PATCH UPDATES",
+      "title": "Merge KVS Objects",
+      "meta": "MERGEKEON + COMPOSITE CHECKSUM",
+      "accent": "amber"
+    }
+  }
+}
